@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --vt-bg: #ffffff;
+    --vt-sidebar: #f7f8fa;
+    --vt-surface: #ffffff;
+    --vt-surface-muted: #f7f8fa;
+    --vt-surface-hover: #f1f3f5;
+    --vt-text: #1e1919;
+    --vt-muted: #637381;
+    --vt-border: #e5e7eb;
+    --vt-border-strong: #d1d5db;
+    --vt-shadow-sm: 0 1px 2px rgba(30, 25, 25, 0.04);
+    --vt-shadow-md: 0 8px 24px rgba(30, 25, 25, 0.08);
+    --vt-modal-backdrop: rgba(30, 25, 25, 0.4);
+    --vt-backdrop-blur: 0px;
+
+    --vt-primary: #0061ff;
+    --vt-primary-hover: #0052d9;
+    --vt-primary-contrast: #ffffff;
+    --vt-primary-soft: rgba(0, 97, 255, 0.1);
+    --vt-primary-border: rgba(0, 97, 255, 0.28);
+    --vt-primary-ring: rgba(0, 97, 255, 0.2);
+
+    --vt-success-bg: #f0fdf4;
+    --vt-success-border: #bbf7d0;
+    --vt-success-text: #166534;
+    --vt-error-bg: #fef2f2;
+    --vt-error-border: #fecaca;
+    --vt-error-text: #991b1b;
+    --vt-warning-bg: #fffbeb;
+    --vt-warning-border: #fde68a;
+    --vt-warning-text: #92400e;
+    --vt-db-offline-bg: #fff7ed;
+    --vt-db-offline-border: #fed7aa;
+    --vt-db-offline-text: #9a3412;
+    --vt-info-bg: #eff6ff;
+    --vt-info-border: #bfdbfe;
+    --vt-info-text: #1e40af;
+    --vt-dot-success: #16a34a;
+    --vt-dot-warning: #d97706;
+    --vt-dot-error: #dc2626;
+  }
+
+  html,
+  body {
+    background-color: var(--vt-bg);
+    color: var(--vt-text);
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.vt-card {
+  background-color: var(--vt-surface);
+  border: 1px solid var(--vt-border);
+  border-radius: 6px;
+  box-shadow: var(--vt-shadow-sm);
+  backdrop-filter: blur(var(--vt-backdrop-blur));
+  -webkit-backdrop-filter: blur(var(--vt-backdrop-blur));
+}
+
+.vt-card-muted {
+  background-color: var(--vt-surface-muted);
+  border: 1px solid var(--vt-border);
+  border-radius: 6px;
+}
+
+.vt-btn-primary {
+  background-color: var(--vt-primary);
+  color: var(--vt-primary-contrast);
+  border: 1px solid var(--vt-primary);
+  border-radius: 6px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.vt-btn-primary:hover:not(:disabled) {
+  background-color: var(--vt-primary-hover);
+  border-color: var(--vt-primary-hover);
+}
+
+.vt-btn-primary:disabled {
+  opacity: 0.55;
+}
+
+.vt-btn-secondary {
+  background-color: var(--vt-surface);
+  color: var(--vt-text);
+  border: 1px solid var(--vt-border);
+  border-radius: 6px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.vt-btn-secondary:hover:not(:disabled) {
+  background-color: var(--vt-surface-hover);
+  border-color: var(--vt-border-strong);
+}
+
+.vt-btn-secondary:disabled {
+  opacity: 0.55;
+}
+
+.vt-input {
+  background-color: var(--vt-surface);
+  color: var(--vt-text);
+  border: 1px solid var(--vt-border);
+  border-radius: 6px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vt-input::placeholder {
+  color: var(--vt-muted);
+  opacity: 0.72;
+}
+
+.vt-input:focus {
+  outline: none;
+  border-color: var(--vt-primary);
+  box-shadow: 0 0 0 3px var(--vt-primary-ring);
+}
