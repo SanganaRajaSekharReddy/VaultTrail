@@ -46,9 +46,9 @@ If you discover a security vulnerability in VaultTrail:
 
 ## Known Security & Operational Limitations
 
-1. **Unresolved Live PostgreSQL Authentication (`28P01`):**
-   - Live Supabase Session Pooler authentication currently returns `28P01` (`password authentication failed for user "postgres"`) and Direct IPv6 host connections time out in the author's environment.
-   - Because of this external database credential blocker, migration `003_create_user_sessions.sql`, `npm run bootstrap:admin`, and live PostgreSQL E2E tests have **not** yet executed against a live database instance. Automated CI and current backend suites (`51/51`) verify behavior using mocked repositories/storage.
+1. **Live Verification & Mocked CI Boundaries:**
+   - All live backend services (PostgreSQL Session Pooler with strict TLS, migrations `001`–`003`, RLS schema verification, private Supabase Storage `vault-private`, Auth/CSRF, Vault upload/download/SHA-256 verify, Sharing grants/revocation/expiry/caps, Admin/Auditor RBAC, and SHA-256 Audit Chain verification) have been verified end-to-end against live Supabase infrastructure using disposable test records.
+   - Automated unit/HTTP test suites (`53/53`) and GitHub Actions CI run with mocked DB repositories and Storage mocks so verification remains offline and deterministic without embedding secrets. Interactive browser-level UI E2E tests are not yet automated.
 2. **File Validation Is Not Antivirus Scanning:**
    - Upload validation verifies binary signatures, OOXML structure, UTF-8 text safety, and `10 MB` size limits, but does **not** run third-party antivirus/malware scanning (e.g., ClamAV) on allowed file formats such as PDF macros or embedded images.
 3. **Single-Instance Rate Limiting Store:**

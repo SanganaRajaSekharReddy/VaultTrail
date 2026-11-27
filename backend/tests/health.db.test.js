@@ -187,3 +187,22 @@ test('testDbConnection separates Direct and Pooler targets, URL-encodes safely, 
   assert.equal(res.status, 'PASS');
   assert.ok(Date.parse(res.utcTimestamp));
 });
+
+test('extractConnectionTargets recovers real Supabase targets when DATABASE_URL contains placeholders', () => {
+  const recovered = extractConnectionTargets(
+    'postgresql://postgres.projectref:password@hostname:5432/postgres',
+    {
+      supabaseUrl: 'https://nvrguwcknvrfbiizmyou.supabase.co',
+      defaultPoolerRegion: 'ap-southeast-1',
+    }
+  );
+
+  assert.equal(recovered.usedFallbackFromSupabaseUrl, true);
+  assert.equal(recovered.projectRef, 'nvrguwcknvrfbiizmyou');
+  assert.equal(recovered.direct.host, 'db.nvrguwcknvrfbiizmyou.supabase.co');
+  assert.equal(recovered.direct.user, 'postgres');
+  assert.equal(recovered.pooler.host, 'aws-1-ap-southeast-1.pooler.supabase.com');
+  assert.equal(recovered.pooler.user, 'postgres.nvrguwcknvrfbiizmyou');
+  assert.equal(recovered.pooler.port, 5432);
+  assert.equal(recovered.pooler.database, 'postgres');
+});

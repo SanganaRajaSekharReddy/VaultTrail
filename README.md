@@ -2,7 +2,7 @@
 
 VaultTrail is a full-stack secure document management platform built with **server-side RBAC**, **private Supabase Storage**, **binary file signature validation**, **expiring & revocable sharing links**, an **append-only SHA-256 hash-chained audit ledger**, and a **Dropbox-inspired multi-theme workspace UI**.
 
-> **Current Verification Status:** Automated backend unit/HTTP integration tests (`51/51` via mocked repositories/storage) and the frontend production build pass cleanly. Live PostgreSQL database authentication currently remains blocked in the development environment due to an unresolved external Supabase `28P01` credential error — see [Testing & Live Integration Status](#testing--live-integration-status) below.
+> **Verification Status:** Automated backend unit/integration tests (`53/53` with mocked DB/Storage) and the frontend production build pass, **and** live end-to-end integration tests against Supabase PostgreSQL (Session Pooler + strict TLS) and private Supabase Storage (`vault-private`) have been verified — see [Testing & Live Integration Status](#testing--live-integration-status) below.
 
 ---
 
@@ -137,17 +137,17 @@ cd frontend && npm run dev
 
 ## Testing & Live Integration Status
 
-### Automated Verification (Passing)
-- **Backend Automated Tests (`cd backend && npm test`):** Runs `node --test tests/*.test.js` (`51` test cases across password hashing, JWT/CSRF hardening, RBAC, Phase 2F adversarial checks, file signature validation, document vault, expiring share links, SHA-256 hash chaining, security monitoring, and Admin CLI flows).
-  - **Scope Note:** Database repositories and Supabase Storage network calls are **mocked** in automated test suites so security logic runs deterministically without external credentials.
-- **Frontend Production Build (`cd frontend && npm run build`):** Bundles React 19 + Tailwind CSS v4 + Lucide UI cleanly via Vite.
+### Automated Verification (CI & Local)
+- **Backend Automated Tests (`cd backend && npm test`):** Runs `node --test tests/*.test.js` (`53` test cases across password hashing, JWT/CSRF hardening, RBAC, Phase 2F adversarial checks, file signature validation, document vault, expiring share links, SHA-256 hash chaining, security monitoring, `configure:storage`, `test:db-auth`, and Admin CLI flows).
+  - **Scope Note:** Automated unit/HTTP suite tests mock database repositories and Storage calls so CI runs offline deterministically without secrets.
+- **Frontend Production Build (`cd frontend && npm run build`):** Bundles React 19 + Tailwind CSS v4 + Lucide UI (`vite build`).
 - **GitHub Actions CI:** Automatically runs both checks on pushes and pull requests to `main` / `master` ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)).
 
-### Live Environment Status & Known Blockers
-- **Live Supabase Storage (`vault-private`):** Previously verified live (`isPublic: false`, private upload -> SHA-256 download check -> cleanup).
-- **Live Supabase PostgreSQL (`28P01` Blocker):** In the current environment, Direct host connections (`db.<project-ref>.supabase.co:5432`) time out over IPv6, and Session Pooler connections (`pooler.supabase.com:5432`) return `28P01 password authentication failed for user "postgres"`. Because of this external credential/instance issue:
-  - Migration [`003_create_user_sessions.sql`](./backend/migrations/003_create_user_sessions.sql) has **not** yet been applied to the live database.
-  - `npm run bootstrap:admin` and live PostgreSQL end-to-end tests are **blocked** until database authentication with Supabase is resolved.
+### Live Integration Verification (Verified Against Supabase)
+- **PostgreSQL & Schema (`SELECT 1`, `migrate`, `verify:schema`):** Verified live over Session Pooler with strict TLS (`prod-ca-2021.crt`, `rejectUnauthorized: true`). Migrations `001`–`003` applied with matching SHA-256 checksums, RLS enabled on all `7` tables, `4` triggers active (`trg_audit_logs_append_only`), and `anon` denied across all `6` sensitive tables.
+- **Supabase Private Storage (`vault-private`):** Verified `isPublic: false`, live document upload (`201`), live SHA-256 verification & authenticated download (`200` with exact byte match), and disposable file cleanup.
+- **Live Auth, RBAC, Sharing, Admin & Audit E2E (Disposable Test Accounts):** Verified live registration, `HttpOnly` + CSRF login/logout revocation, IDOR protection (`403`), per-user permission grants/revocations (`201 -> 200 -> 403`), sharing link download caps (`200 -> 410`), revocation (`410`), expiration (`410`), Admin user/role management with self-edit block (`403`) and role-change/deactivation session revocation (`401`), Auditor isolation (`403` on Vault / `200` on Audit & Monitoring), and live SHA-256 hash chain verification (`verified`). All disposable test objects and accounts were cleaned up/deactivated with `audit_logs` preserved.
+- **Note on Existing Accounts:** Existing `Admin` and `Employee` account passwords were preserved untouched; Admin API & Auditor HTTP checks used temporary role elevation/restoration solely on a freshly created disposable test account (`is_active = FALSE` after test). Interactive Playwright/UI smoke checks across all 7 themes in a headless browser have not been automated yet.
 
 ---
 

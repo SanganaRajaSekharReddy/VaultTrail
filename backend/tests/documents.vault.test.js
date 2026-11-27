@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import test from 'node:test';
 import { createApp } from '../src/app.js';
 import { getStorageConfig } from '../src/config/storage.js';
+import { runConfigureStorageKey } from '../src/db/configureStorageKey.js';
 import { createRateLimiter } from '../src/middleware/rateLimit.js';
 import {
   createDocumentRecord,
@@ -566,4 +567,15 @@ test('document.repository uses parameterized SQL and storage config fails closed
     if (origBucket !== undefined) process.env.SUPABASE_STORAGE_BUCKET = origBucket;
     else delete process.env.SUPABASE_STORAGE_BUCKET;
   }
+});
+
+test('runConfigureStorageKey rejects invalid/placeholder keys before contacting Supabase', async () => {
+  await assert.rejects(
+    () =>
+      runConfigureStorageKey({
+        readKeyFn: async () => 'your-supabase-service-role-key-here',
+        supabaseUrl: 'https://abcdefghijklmnopqrst.supabase.co',
+      }),
+    (err) => /Invalid Supabase Storage key format/i.test(err.message)
+  );
 });

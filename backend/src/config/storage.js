@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 export const DEFAULT_STORAGE_BUCKET = 'vault-private';
 
-function isValidSupabaseServiceKey(key) {
+export function isValidSupabaseServiceKey(key) {
   if (typeof key !== 'string') return false;
   const trimmed = key.trim();
   if (trimmed.length < 32 || /\s/.test(trimmed)) {

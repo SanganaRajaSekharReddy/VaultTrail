@@ -74,25 +74,25 @@
 - Implemented `POST /api/documents`, `GET /api/documents`, `GET /api/documents/:documentId`, `GET /api/documents/:documentId/verify`, and `GET /api/documents/:documentId/download` (`backend/src/routes/documents.routes.js` + `backend/src/repositories/document.repository.js`) enforcing authentication, CSRF, RBAC (`documents:upload` / `documents:read_own`), ownership/explicit `document_permissions`, orphan object cleanup on DB error, and SHA-256 integrity verification on download.
 - Built dark-themed `DocumentsVault` UI (`frontend/src/components/DocumentsVault.jsx`) with real `XMLHttpRequest` upload progress, metadata drawer, SHA-256 integrity verification, and authenticated Blob downloads.
 
-### Phase 4 — Secure Document Sharing, Permissions & Expiring Links (Implemented; Mocked Tests Passing / Live DB Blocked on `28P01`)
+### Phase 4 — Secure Document Sharing, Permissions & Expiring Links (Implemented & Verified Live)
 - Implemented `backend/src/validators/sharing.validator.js`, `backend/src/repositories/sharing.repository.js`, and `backend/src/routes/sharing.routes.js`.
 - Enforced server-side document permission grants/revocations (`document_permissions` for `read`, `write`, `manage` access levels) with RBAC separation blocking `Auditor` from document sharing grants.
 - Implemented expiring, max-access-capped, and revocable share links (`sharing_links`) storing only SHA-256 hashed tokens (`token_hash`) and returning HTTP `410 Gone` for expired, revoked, or exhausted links.
-- Built `DocumentSharingModal.jsx` and `ShareAccessView.jsx` (`/?share=<token>` route) with Blob downloads.
+- Built `DocumentSharingModal.jsx`, `SecureSharingHub.jsx`, and `ShareAccessView.jsx` (`/?share=<token>` route) with Blob downloads.
 
-### Phase 5 — Tamper-Evident Audit Trail (SHA-256 Hash Chaining) (Implemented; Mocked Tests Passing / Live DB Blocked on `28P01`)
+### Phase 5 — Tamper-Evident Audit Trail (SHA-256 Hash Chaining) (Implemented & Verified Live)
 - Implemented deterministic canonical JSON serialization (`backend/src/utils/auditHash.js`) and advisory-locked append-only ledger persistence (`backend/src/repositories/audit.repository.js` using `pg_advisory_xact_lock(90421099)`).
 - Wired audit event recording (`backend/src/services/audit.service.js`) across authentication, lockout, RBAC admin updates, document vault uploads/downloads/tamper checks, and sharing actions with sensitive key redaction.
 - Built `/api/audit/logs` and `/api/audit/verify` endpoints restricted to `Admin` and `Auditor` to detect `BROKEN_CHAIN_LINK` or `ENTRY_HASH_MISMATCH`.
 
-### Phase 6 — Security Monitoring Dashboard & Anomaly Detection (Implemented; Mocked Tests Passing)
+### Phase 6 — Security Monitoring Dashboard & Anomaly Detection (Implemented & Verified Live)
 - Added rule-based anomaly detection (`detectSuspiciousActivity()` in `backend/src/services/audit.service.js`) and `/api/audit/monitoring` endpoint telemetry.
-- Built `SecurityMonitor.jsx` (available to `Admin` and `Auditor` roles) with chain verification banner, suspicious activity alert cards, failed login / integrity metrics, and filterable audit log table.
+- Built `SecurityMonitor.jsx` and `AuditLogsView.jsx` (available to `Admin` and `Auditor` roles) with chain verification banner, telemetry breakdown chart, anomaly alerts, and expandable audit log table.
 
-### Phase 7 — Security Hardening, Automated Tests & Error Handling (Implemented; Automated Suite + Production Build)
-- Added `referrerPolicy: { policy: 'no-referrer' }` in Helmet (`backend/src/app.js`), `ErrorBoundary.jsx` in `frontend/src/components/`, and automated test suites (`sharing.phase4.test.js`, `audit.monitoring.phase5_6.test.js`).
-- Verified responsive frontend layout and React production bundle via Vite build.
+### Phase 7 — Security Hardening, Dropbox UI Redesign, Theme Customizer & Tests (Implemented)
+- Added `referrerPolicy: { policy: 'no-referrer' }` in Helmet (`backend/src/app.js`), `ErrorBoundary.jsx`, `ErrorPage.jsx`, Dropbox-inspired light-first SaaS redesign (`#0061FF` accent, Lucide icons, collapsible sidebar, List/Grid Vault), and 7-theme `ThemeContext.jsx` + `AppearanceSettings.jsx`.
+- Verified `53/53` automated backend tests and React/Vite production build.
 
-### Phase 8 — GitHub Documentation & Deployment Preparation (Completed)
-- Created GitHub-ready `README.md`, `docs/ARCHITECTURE.md`, and `docs/DEPLOYMENT.md`.
-- Kept all documentation, secrets hygiene, and security controls aligned; note that live PostgreSQL verification remains blocked externally by `28P01` (pending valid Supabase PostgreSQL credentials and `003_create_user_sessions.sql` execution).
+### Phase 8 — GitHub Documentation, CI & Live E2E Verification (Completed)
+- Created GitHub-ready `README.md`, `SECURITY.md`, `.github/workflows/ci.yml`, `docs/screenshots/README.md`, `docs/ARCHITECTURE.md`, and `docs/DEPLOYMENT.md`.
+- Resolved `DATABASE_URL` placeholder/auth setup (`test:db-auth`), restored `JWT_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` (`configure:storage`), verified live migrations `001`–`003` + `verify:schema`, and completed full live E2E integration testing across Auth, Vault, Sharing, RBAC, Admin, and Audit Monitoring.
