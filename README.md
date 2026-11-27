@@ -2,6 +2,8 @@
 
 VaultTrail is a full-stack secure document management platform built with **server-side RBAC**, **private Supabase Storage**, **binary file signature validation**, **expiring & revocable sharing links**, an **append-only SHA-256 hash-chained audit ledger**, and a **Dropbox-inspired multi-theme workspace UI**.
 
+**Live Application:** [https://vault-trail.vercel.app/](https://vault-trail.vercel.app/)
+
 > **Verification Status:** Automated backend unit/integration tests (`53/53` with mocked DB/Storage) and the frontend production build pass, **and** live end-to-end integration tests against Supabase PostgreSQL (Session Pooler + strict TLS) and private Supabase Storage (`vault-private`) have been verified — see [Testing & Live Integration Status](#testing--live-integration-status) below.
 
 ---
@@ -151,9 +153,35 @@ cd frontend && npm run dev
 
 ---
 
+## Project Screenshots
+
+> All published screenshots below were security-reviewed to confirm zero exposed passwords, API keys, personal emails, or active share tokens. See [the screenshot audit index](./docs/screenshots/README.md) for details on excluded captures.
+
+### 1. Public Landing & Security Architecture
+Overview page presenting real-time API/database connectivity diagnostics, core security pillars, and the server-enforced RBAC role model (shown in the **Warm Beige** theme with a custom accent).
+
+![VaultTrail Security Architecture Overview](./docs/screenshots/landing-security-architecture.png)
+
+### 2. Role-Based Employee Dashboard
+Dropbox-inspired authenticated workspace featuring a collapsible left sidebar, global search bar, live database status indicator, theme switcher, and least-privilege role capabilities (`Employee`).
+
+![VaultTrail Employee Dashboard](./docs/screenshots/employee-dashboard-warm-beige.png)
+
+### 3. Private Documents Vault
+Authenticated file management interface displaying verified document type, size, SHA-256 digest prefix, and controls for metadata inspection, integrity verification, secure sharing, and private downloads.
+
+![VaultTrail Documents Vault List](./docs/screenshots/documents-vault-list.png)
+
+### 4. Automated GitHub Actions CI
+Continuous integration workflow automatically executing the backend test suite and frontend production build on repository pushes and pull requests.
+
+![VaultTrail GitHub Actions CI](./docs/screenshots/github-actions-ci-passing.png)
+
+---
+
 ## Screenshots & Documentation Index
 
-- **Screenshot Checklist:** [`docs/screenshots/README.md`](./docs/screenshots/README.md)
+- **Screenshot Index & Security Audit:** [`docs/screenshots/README.md`](./docs/screenshots/README.md)
 - **Security Policy & Limitations:** [`SECURITY.md`](./SECURITY.md)
 - **Architecture Specification:** [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
 - **Production Deployment Guide:** [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)

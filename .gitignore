@@ -20,6 +20,7 @@ backend/.env
 frontend/.env
 *.pem
 *.key
+docs/screenshots/flagged-*.png
 
 # Logs & OS artifacts
 *.log
